@@ -58,6 +58,11 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
 #devCard{margin-top:12px;display:none}
 .devtop{display:flex;align-items:flex-start;gap:10px}
 .devname{font-size:16px;font-weight:700}
+.badge{font-size:10.5px;border-radius:8px;padding:3px 8px;white-space:nowrap;flex:0 0 auto;align-self:flex-start}
+.badge.pin{color:var(--muted);border:1px solid var(--line);background:var(--card2)}
+.badge.best{color:#04201a;background:var(--acc);font-weight:700}
+.badge.none{color:#fca5a5;border:1px solid #4b2222;background:#25100f}
+#devCard.dim{opacity:.5}
 .devar{font-size:12px;color:var(--muted)}
 .bigsz{font-size:30px;font-weight:800;letter-spacing:.5px;font-variant-numeric:tabular-nums;
   background:linear-gradient(90deg,#2dd4a7,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.25}
@@ -123,6 +128,7 @@ footer b{color:#7e93a8}
         <div class="devname" id="devName">—</div>
         <div class="devar" id="devAr">—</div>
       </div>
+      <span class="badge" id="cardBadge">الجهاز المختار</span>
     </div>
     <div class="bigsz"><span id="devSize" dir="ltr" style="unicode-bidi:isolate">0 × 0</span> <span class="unit">dp</span></div>
     <div class="meta" id="devMeta"></div>
@@ -295,8 +301,10 @@ function renderSugg(q){
   ul.classList.remove("hidden");
   if(!list.length){
     ul.innerHTML='<li style="cursor:default"><span class="nm">مفيش نتيجة — جرّب عربي أو إنجليزي، أو «مقاس مخصص»</span></li>';
+    if(cur){ $("#cardBadge").className="badge none"; $("#cardBadge").textContent="مفيش مطابقة"; $("#devCard").classList.add("dim"); }
     return;
   }
+  select(list[0].d, {noSave:true, keepUrl:true, badge:"best"});
   list.forEach(function(it){
     var d=it.d, sc=it.sc;
     var li=document.createElement("li");
@@ -330,7 +338,11 @@ function similar(d,n){
 function select(d, opts){
   opts=opts||{};
   cur=d; landscape=false;
-  localStorage.setItem(LS_LAST, d.id);
+  if(!opts.noSave) localStorage.setItem(LS_LAST, d.id);
+  var badge=$("#cardBadge");
+  if(opts.badge==="best"){ badge.className="badge best"; badge.textContent="أفضل مطابقة"; }
+  else { badge.className="badge pin"; badge.textContent="الجهاز المختار"; }
+  $("#devCard").classList.remove("dim");
   $("#devCard").style.display="block";
   $("#devName").textContent=d.ar||d.name;
   $("#devAr").textContent=d.name;
@@ -528,7 +540,17 @@ function updateDb(force){
 }
 
 /* ---- events ---- */
-$("#q").addEventListener("input",function(e){ renderSugg(e.target.value); });
+$("#q").addEventListener("input",function(e){
+  var v=e.target.value;
+  if(!norm(v)){
+    $("#sugg").classList.add("hidden");
+    var last=localStorage.getItem(LS_LAST);
+    var d=last?DEVICES.filter(function(x){return x.id===last})[0]:null;
+    if(d) select(d,{keepUrl:true});
+    return;
+  }
+  renderSugg(v);
+});
 $("#q").addEventListener("keydown",function(e){
   if(e.key==="Enter"){ var l=search($("#q").value); if(l.length) select(l[0].d); $("#sugg").classList.add("hidden"); }
 });
