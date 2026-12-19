@@ -49,6 +49,8 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
 .sugg li .nm{font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;min-width:0}
 .sugg li .br{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;max-width:40%;direction:ltr}
 .sugg li .sz{margin-inline-start:auto;font-variant-numeric:tabular-nums;font-size:12px;color:var(--acc);white-space:nowrap}
+.sugg li b.hit{color:var(--acc);font-weight:800}
+.sugg li .fz{font-size:10px;color:var(--warn);border:1px solid #4a3a12;background:#241a06;border-radius:6px;padding:1px 5px;margin-inline-start:4px}
 .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 #simChips .chip{max-width:100%;font-size:11.5px;padding:6px 10px}
 .chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer;color:var(--txt);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -194,45 +196,96 @@ function norm(s){
 }
 function tokens(s){return norm(s).split(" ").filter(Boolean)}
 
+var SYN={"شاومي":"xiaomi","شاومى":"xiaomi","ريدمي":"redmi","ريدمى":"redmi","سامسونج":"samsung","سامسنغ":"samsung","سامسونغ":"samsung",
+"ايفون":"iphone","ابل":"apple","هونر":"honor","اونر":"honor","بيكسل":"pixel","بكسل":"pixel","هواوي":"huawei","هواوى":"huawei",
+"ريلمي":"realme","ريلمى":"realme","اوبو":"oppo","فيفو":"vivo","انفينكس":"infinix","انفنكس":"infinix","تكنو":"tecno","نوكيا":"nokia",
+"موتورولا":"motorola","موتو":"motorola","جوجل":"google","لينوفو":"lenovo","تابلت":"tablet","جالاكسي":"galaxy","جلاكسى":"galaxy",
+"نوت":"note","برو":"pro","بلس":"plus","بلاس":"plus","الترا":"ultra","ماكس":"max","ميني":"mini","فولد":"fold","فليب":"flip",
+"تاب":"tab","باد":"pad","اير":"air","لايت":"lite","سبارك":"spark","كامون":"camon","بوفا":"pova","هوت":"hot","سمارت":"smart",
+"زيرو":"zero","نورد":"nord","رينو":"reno","نوفا":"nova","بوكو":"poco",
+"اس":"s","ايه":"a","ام":"m","زد":"z","اكس":"x","واي":"y","سي":"c","جي":"g","بي":"p","تي":"t","ان":"n","اف":"f","ار":"r","كيه":"k","في":"v","اي":"i","مي":"mi"};
+function canon(t){ return SYN[t]||t; }
+function normTokens(str){ return tokens(str).map(canon).filter(Boolean); }
+
 function buildIndex(list){
   list.forEach(function(d){
     var all = d.name+" "+(d.ar||"")+" "+(d.brand||"")+" "+((d.aliases||[]).join(" "));
     d._n = norm(all);
-    d._t = tokens(all);
+    var tk = normTokens(all), seen={}, out=[];
+    for(var i=0;i<tk.length;i++){ if(!seen[tk[i]]){ seen[tk[i]]=1; out.push(tk[i]); } }
+    d._t = out;
   });
 }
 
+function lev(a,b){
+  if(a===b) return 0;
+  var la=a.length, lb=b.length;
+  if(Math.abs(la-lb)>2) return 9;
+  var prev=[], cur=[], i, j;
+  for(j=0;j<=lb;j++) prev[j]=j;
+  for(i=1;i<=la;i++){
+    cur[0]=i;
+    for(j=1;j<=lb;j++){
+      var cost = a.charAt(i-1)===b.charAt(j-1)?0:1;
+      var v = prev[j]+1; var v2 = cur[j-1]+1; var v3 = prev[j-1]+cost;
+      if(v2<v) v=v2; if(v3<v) v=v3;
+      cur[j]=v;
+    }
+    var tmp=prev; prev=cur; cur=tmp;
+  }
+  return prev[lb];
+}
+
 function score(d,q){
-  var nq=norm(q); if(!nq) return 0;
-  var qt=tokens(q); if(!qt.length) return 0;
-  var s=0;
-  if(d._n.indexOf(nq)===0) s+=140;
-  else if((" "+d._n).indexOf(" "+nq)>=0) s+=95;
-  else if(d._n.indexOf(nq)>=0) s+=60;
-  var hit=0, partial=0, dt=d._t;
-  qt.forEach(function(t){
-    var exact=false, pre=false;
+  var qt = normTokens(q);
+  if(!qt.length) return null;
+  var dt=d._t, s=0, matched={}, fuzzy=false, covered=0, alpha=0;
+  for(var k=0;k<qt.length;k++){
+    var t=qt[k], best=0, bestTok=null, fz=false;
+    var isAlpha=/[a-z\u0600-\u06FF]/.test(t);
     for(var i=0;i<dt.length;i++){
       var x=dt[i];
-      if(x===t){ exact=true; break; }
-      if(x.indexOf(t)===0) pre=true;
-      else if(t.length>2 && x.indexOf(t)>=0) pre=true;
+      if(x===t){ best=24; bestTok=x; fz=false; break; }
+      if(x.indexOf(t)===0){ if(best<16){ best=16; bestTok=x; fz=false; } }
+      else if(t.length>=3 && x.indexOf(t)>=0){ if(best<12){ best=12; bestTok=x; fz=false; } }
+      else if(t.length>=4){
+        var allowed = t.length>=6?2:1;
+        if(lev(t,x)<=allowed && best<9){ best=9; bestTok=x; fz=true; }
+      }
     }
-    if(exact){ hit++; s+=16; } else if(pre){ partial++; s+=9; }
-  });
-  var covered=hit+partial;
-  if(!covered) return 0;
-  if(covered===qt.length) s+=45;
-  if(hit===qt.length) s+=15;
-  if(d.measured) s+=2;
-  return s;
+    if(best>0){ s+=best; covered++; if(bestTok) matched[bestTok]=1; if(fz) fuzzy=true; if(isAlpha) alpha++; }
+  }
+  if(!covered) return null;
+  var need=Math.ceil(qt.length/2);
+  if(covered<need) return null;
+  var qAlpha=0; for(var z=0;z<qt.length;z++){ if(/[a-z\u0600-\u06FF]/.test(qt[z])) qAlpha++; }
+  if(qAlpha>0 && alpha===0) return null;
+  if(covered===qt.length) s+=30;
+  var nq=norm(q);
+  if(d._n.indexOf(nq)===0) s+=60;
+  else if(d._n.indexOf(nq)>=0) s+=25;
+  if(d.measured) s+=1;
+  return {s:s, matched:matched, fuzzy:fuzzy};
 }
 
 function search(q){
   if(!norm(q)) return [];
-  var r=DEVICES.map(function(d){return {d:d,s:score(d,q)}}).filter(function(x){return x.s>=12});
-  r.sort(function(a,b){return b.s-a.s || a.d.w-b.d.w});
-  return r.slice(0,7).map(function(x){return x.d});
+  var r=[], i;
+  for(i=0;i<DEVICES.length;i++){
+    var sc=score(DEVICES[i],q);
+    if(sc) r.push({d:DEVICES[i], sc:sc});
+  }
+  r.sort(function(a,b){ return b.sc.s-a.sc.s || a.d.w-b.d.w; });
+  return r.slice(0,7);
+}
+
+function hl(d, matched){
+  var nm=d.name, b=d.brand||"", bTok=canon(norm(b));
+  if(bTok && matched[bTok] && nm.toLowerCase().indexOf(b.toLowerCase())<0) nm=b+" "+nm;
+  return nm.split(" ").map(function(w){
+    var c=canon(norm(w));
+    return matched[c] ? '<b class="hit">'+esc(w)+'</b>' : esc(w);
+  }).join(" ");
 }
 
 function renderSugg(q){
@@ -244,9 +297,13 @@ function renderSugg(q){
     ul.innerHTML='<li style="cursor:default"><span class="nm">مفيش نتيجة — جرّب عربي أو إنجليزي، أو «مقاس مخصص»</span></li>';
     return;
   }
-  list.forEach(function(d){
+  list.forEach(function(it){
+    var d=it.d, sc=it.sc;
     var li=document.createElement("li");
-    li.innerHTML='<span class="nm">'+esc(shortAr(d))+'</span><span class="br">'+esc(d.name)+'</span><span class="sz" dir="ltr">'+d.w+"×"+d.h+'</span>';
+    li.innerHTML='<span class="nm">'+esc(shortAr(d))+'</span>'+
+      '<span class="br">'+hl(d, sc.matched)+'</span>'+
+      (sc.fuzzy?'<span class="fz">≈</span>':'')+
+      '<span class="sz" dir="ltr">'+d.w+"×"+d.h+'</span>';
     li.onclick=function(){ select(d); $("#q").value=(d.ar||d.name); ul.classList.add("hidden"); };
     ul.appendChild(li);
   });
@@ -472,7 +529,7 @@ function updateDb(force){
 /* ---- events ---- */
 $("#q").addEventListener("input",function(e){ renderSugg(e.target.value); });
 $("#q").addEventListener("keydown",function(e){
-  if(e.key==="Enter"){ var l=search($("#q").value); if(l.length) select(l[0]); $("#sugg").classList.add("hidden"); }
+  if(e.key==="Enter"){ var l=search($("#q").value); if(l.length) select(l[0].d); $("#sugg").classList.add("hidden"); }
 });
 $("#btnRotate").onclick=function(){ landscape=!landscape; renderPreview(); };
 $("#btnCustom").onclick=function(){ $("#customRow").classList.toggle("on"); };
