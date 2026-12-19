@@ -124,6 +124,7 @@ footer b{color:#7e93a8}
     </div>
     <div class="bigsz"><span id="devSize" dir="ltr" style="unicode-bidi:isolate">0 × 0</span> <span class="unit">dp</span></div>
     <div class="meta" id="devMeta"></div>
+    <div class="note" id="calcNote" style="display:none;margin-top:8px">المقاس محسوب من دقة الشاشة وكثافتها — لو جهازك مش مطابق، استخدم «قِس شاشتي».</div>
     <div class="simtitle">مقاسات مشابهة:</div>
     <div class="chips" id="simChips"></div>
   </div>
@@ -268,6 +269,7 @@ function select(d, opts){
   meta.push("DPR "+fmt(d.dpr));
   if(d.px && d.px[0]) meta.push(d.px[0]+"×"+d.px[1]+" بكسل");
   meta.push(d.measured?"مقاس متأكد":"مقاس محسوب");
+  $("#calcNote").style.display = d.measured? "none":"block";
   $("#devMeta").innerHTML=meta.map(function(m){return "<span>"+esc(m)+"</span>"}).join("");
   var sim=similar(d,4);
   $("#simChips").innerHTML="";
@@ -289,6 +291,7 @@ function setSize(w,h,label){
   $("#devName").textContent=cur.name;
   $("#devAr").textContent="عرض "+w+" × طول "+h+" dp";
   $("#devMeta").innerHTML="<span>مقاس يدوي</span>";
+  $("#calcNote").style.display="none";
   $("#simChips").innerHTML="";
   similar(cur,4).forEach(function(s){
     var c=document.createElement("div"); c.className="chip"; c.textContent=s.name+" · \u2066"+s.w+"×"+s.h+"\u2069";
