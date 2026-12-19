@@ -89,6 +89,10 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
 .prow{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);padding:2px 0}
 .prow b{color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
 .pnote{font-size:10.5px;color:var(--muted);margin-top:5px;line-height:1.55}
+.pv{color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
+.pv small{font-size:10.5px;color:var(--muted);font-weight:400}
+.pv i{font-style:normal;font-size:9.5px;color:#fbbf24;font-weight:500}
+.pv.miss{color:#fca5a5;font-weight:600;font-size:11.5px}
 .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .meta span{font-size:11px;color:var(--muted);background:var(--card2);border:1px solid var(--line);
   border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums}
@@ -152,12 +156,13 @@ footer b{color:#7e93a8}
       </div>
       <span class="badge" id="cardBadge">الجهاز المختار</span>
     </div>
-    <div class="mmlabel" id="mmLabel">مقاس الشاشة بالمليمتر (طول × عرض)</div>
+    <div class="mmlabel" id="mmLabel">مقاس الموبايل بالمليمتر (طول × عرض)</div>
     <div class="mmval" id="mmVal" dir="ltr">—</div>
     <div class="mmsrc" id="mmSrc"></div>
     <div class="prot" id="protBlock">
-      <div class="prow"><span>مقاس اللصقة</span><b id="protFilm" style="color:#fca5a5">مش متسجل — محتاج من المورد</b></div>
-      <div class="pnote" id="protNote">المقاس اللي فوق هو مقاس البودي من الشركة، ومش بنحوّله لمقاس لصقة. لو معاك مقاس اللصقة من المورد، ابعته ونضيفه.</div>
+      <div class="prow"><span>فيلم شاشة (مساحة العرض)</span><b class="pv" id="protFilm">—</b></div>
+      <div class="prow"><span>زجاج كامل (وش الموبايل)</span><b class="pv" id="protGlass">—</b></div>
+      <div class="pnote" id="protNote">فيلم الشاشة = مساحة العرض الفعلية من القطر والدقة. زجاج كامل = وش الموبايل من مقاس البودي، تقديري ±1 مم. القص بيختلف ١–٢ مم حسب الماركة والقالب.</div>
     </div>
     <div class="art" id="artBox"></div>
     <div class="syn" id="synBox"><div class="st">أسماء تانية بتلاقي بيها الجهاز ده</div><div class="sc" id="synList"></div></div>
@@ -368,7 +373,14 @@ function renderSugg(q){
       '<span class="br">'+esc(d.ar||"")+'</span>'+
       (sc.fuzzy?'<span class="fz">≈</span>':'')+
       '<span class="sz">'+mmText(d)+'</span>';
-    li.onclick=function(){ select(d); $("#q").value=(d.ar||d.name); ul.classList.add("hidden"); };
+    var pick=function(ev){
+      if(ev){ ev.preventDefault(); ev.stopPropagation(); }
+      select(d); $("#q").value=(d.ar||d.name); ul.classList.add("hidden");
+      $("#q").blur();
+    };
+    li.addEventListener("pointerdown",pick);
+    li.onclick=function(ev){ if(ev) ev.preventDefault(); };
+    li.style.touchAction="manipulation";
     ul.appendChild(li);
   });
 }
@@ -465,25 +477,44 @@ function screenMM(d){
   var D=25.4*d.inch, a=d.px[1]/d.px[0], k=Math.sqrt(1+a*a);
   return [D/k, D*a/k];
 }
+function renderProt(d){
+  var fm=$("#protFilm"), gl=$("#protGlass"), nt=$("#protNote");
+  if(!fm) return;
+  if(d&&d.custom){
+    fm.className="pv miss"; fm.textContent="مش متسجل";
+    if(gl){ gl.className="pv miss"; gl.textContent="مش متسجل"; }
+    if(nt) nt.textContent="مقاس مخصص — مفيش بيانات لصقة للجهاز ده.";
+    return;
+  }
+  var s=screenMM(d);
+  if(s){ var r1=function(v){return Math.round(v*10)/10;}; fm.className="pv"; fm.innerHTML=fmt(r1(s[1]))+" × "+fmt(r1(s[0]))+" <small>مم</small>"; }
+  else { fm.className="pv miss"; fm.textContent="مش متسجل"; }
+  var m=d&&d.mm;
+  if(gl){
+    if(m&&m.length>=2){ gl.className="pv"; gl.innerHTML=fmt(m[1])+" × "+fmt(m[0])+" <small>مم</small> <i>تقديري ±1 مم</i>"; }
+    else { gl.className="pv miss"; gl.textContent="مش متسجل"; }
+  }
+  if(nt) nt.textContent="فيلم الشاشة = مساحة العرض الفعلية من القطر والدقة. زجاج كامل = وش الموبايل من مقاس البودي، تقديري ±1 مم. القص بيختلف ١–٢ مم حسب الماركة والقالب.";
+}
 function renderMM(d){
   var m=d&&d.mm, mv=$("#mmVal"), fm=$("#protFilm");
   if(d&&d.custom){
     $("#mmLabel").textContent="مقاس مخصص بالمليمتر (طول × عرض)";
     mv.className="mmval"; mv.innerHTML=fmt(d.mm[1])+" × "+fmt(d.mm[0])+" <small>مم</small>";
     $("#mmSrc").textContent="المقاس اللي كتبته";
-    if(fm) fm.textContent="مش متسجل — محتاج من المورد";
+    renderProt(d);
     return;
   }
   if(m&&m.length>=2){
     mv.className="mmval"; mv.innerHTML=fmt(m[1])+" × "+fmt(m[0])+" <small>مم</small>";
-    $("#mmLabel").textContent="مقاس الشاشة بالمليمتر (طول × عرض)";
+    $("#mmLabel").textContent="مقاس الموبايل بالمليمتر (طول × عرض)";
     $("#mmSrc").textContent="من مواصفات الشركة";
   }else{
     mv.className="mmval unv"; mv.textContent="مقاس المليمتر غير متأكد";
-    $("#mmLabel").textContent="مقاس الشاشة بالمليمتر (طول × عرض)";
+    $("#mmLabel").textContent="مقاس الموبايل بالمليمتر (طول × عرض)";
     $("#mmSrc").textContent="مفيش مقاس من الشركة للجهاز ده";
   }
-  if(fm) fm.textContent="مش متسجل — محتاج من المورد";
+  renderProt(d);
 }
 
 function select(d, opts){
