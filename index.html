@@ -203,6 +203,7 @@ footer b{color:#7e93a8}
 (function(){
 "use strict";
 var DATA_URL = "https://nafe3store1.github.io/screen-sizes/devices.json";
+var VURL = "https://nafe3store1.github.io/screen-sizes/version.json";
 var LS_DATA="msz.data.v1", LS_LAST="msz.last", LS_CUSTOM="msz.custom", LS_MY="msz.myscreen";
 var DEVICES=[], DBVER=0, DBUPD="", cur=null, landscape=false, curUrl="";
 
@@ -618,8 +619,25 @@ $("#btnOpenUrl").onclick=function(){ setUrl($("#url").value); };
 $("#url").addEventListener("keydown",function(e){ if(e.key==="Enter") setUrl($("#url").value); });
 $("#btnUpdate").onclick=function(){
   updateDb(true);
+  checkAppVersion(true);
   if(window.AndroidBridge && window.AndroidBridge.checkUpdate){ try{ window.AndroidBridge.checkUpdate(); }catch(e){} }
 };
+var APP_CODE=12;
+function checkAppVersion(force){
+  fetch(VURL+"?t="+Date.now(),{cache:"no-store"}).then(function(r){ return r.json(); }).then(function(o){
+    if(!o) return;
+    var v=o.version||o.versionName||"";
+    if(v) $("#ver").textContent=v;
+    if(force && o.versionCode && o.versionCode>APP_CODE && o.apkUrl){
+      toast("فيه نسخة "+v+" — بفتح التنزيل");
+      if(!(window.AndroidBridge && window.AndroidBridge.checkUpdate)){
+        try{ window.open(o.apkUrl,"_blank"); }catch(e){}
+      }
+    }else if(force && v){
+      toast("التطبيق محدّث: نسخة "+v);
+    }
+  }).catch(function(){ if(force) toast("فحص نسخة التطبيق فشل — جرّب تاني"); });
+}
 window.addEventListener("online",function(){ setNet(true); });
 window.addEventListener("offline",function(){ setNet(false); });
 window.addEventListener("resize",function(){ renderPreview(); });
@@ -653,17 +671,14 @@ function boot(){
   loadBundled();
   setTimeout(applyHash, 60);
   setTimeout(function(){
-    fetch("https://nafe3store1.github.io/screen-sizes/version.json?t="+Date.now(),{cache:"no-store"})
-      .then(function(r){return r.json();})
-      .then(function(o){ if(o&&o.versionName) $("#ver").textContent=o.versionName; })
-      .catch(function(){});
+    checkAppVersion(false);
   }, 2500);
   window.addEventListener("hashchange", applyHash);
   setTimeout(function(){ updateDb(false); }, 1200);
   if("serviceWorker" in navigator && location.protocol.indexOf("http")===0 && location.hostname.indexOf("app.local")<0){
     navigator.serviceWorker.register("./sw.js").catch(function(){});
   }
-  $("#ver").textContent="1.7";
+  $("#ver").textContent="2.1";
 }
 boot();
 })();
