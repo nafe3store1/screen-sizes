@@ -86,7 +86,7 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
   box-shadow:0 10px 30px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.02)}
 #frame iframe{border:0;position:absolute;top:0;left:0;transform-origin:top left;background:#fff}
 #frame .ph{position:absolute;inset:0;display:grid;place-items:center;color:#3c556e;font-size:12px;text-align:center;padding:10px}
-.fbadge{position:absolute;top:6px;inset-inline-start:6px;background:rgba(6,14,20,.82);border:1px solid #2b4358;
+.fbadge{white-space:nowrap;position:absolute;top:6px;inset-inline-start:6px;background:rgba(6,14,20,.82);border:1px solid #2b4358;
   color:#9fd8c8;font-size:10px;padding:2px 7px;border-radius:7px;font-variant-numeric:tabular-nums;z-index:5;pointer-events:none}
 .fzoom{position:absolute;bottom:6px;inset-inline-end:6px;background:rgba(6,14,20,.82);border:1px solid #2b4358;
   color:var(--muted);font-size:10px;padding:2px 7px;border-radius:7px;z-index:5;pointer-events:none}
@@ -599,7 +599,7 @@ $("#btnCustom").onclick=function(){ $("#customRow").classList.toggle("on"); };
 $("#btnApplyCustom").onclick=function(){
   var w=parseInt($("#cw").value,10), h=parseInt($("#ch").value,10);
   if(!(w>0&&h>0)){ toast("اكتب العرض والطول بالأرقام"); return; }
-  setSize(w,h,"مقاس "+w+"×"+h);
+  setSize(w,h,"مقاس "+Math.max(w,h)+"×"+Math.min(w,h));
   $("#customRow").classList.remove("on");
   window.scrollTo({top:0,behavior:"smooth"});
 };
