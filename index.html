@@ -214,8 +214,11 @@ function norm(s){
     .replace(/[\u06F0-\u06F9]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-1776+48)})
     .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
     .replace(/[\u064B-\u065F\u0640]/g,"")
-    .replace(/[^a-z0-9\u0600-\u06FF]+/g," ").trim();
+    .replace(/[^a-z0-9\u0600-\u06FF]+/g," ").trim()
+    .split(" ").map(function(t){ return TOKMAP[t]||t; }).join(" ");
 }
+var TOKMAP={"اكس":"x","إكس":"x","دى":"d","دي":"d","تو":"2","ون":"1","ثري":"3","فور":"4","فايف":"5","سيكس":"6","سفن":"7","ايت":"8","ناين":"9","زد":"z","باي":"y","ام":"m","بي":"b","كي":"k","سي":"c"};
+function squash(s){ return s.replace(/(.)\1+/g,"$1"); }
 function tokens(s){return norm(s).split(" ").filter(Boolean)}
 
 var SYN={"شاومي":"xiaomi","شاومى":"xiaomi","ريدمي":"redmi","ريدمى":"redmi","سامسونج":"samsung","سامسنغ":"samsung","سامسونغ":"samsung",
@@ -234,6 +237,15 @@ function buildIndex(list){
     var all = d.name+" "+(d.ar||"")+" "+(d.brand||"")+" "+((d.aliases||[]).join(" "));
     d._n = norm(all);
     d._c = d._n.replace(/ /g,"");
+    d._cc = squash(d._c);
+    var sy=(d.syn||[]), sc=[], sp=[];
+    for(var j=0;j<sy.length;j++){
+      var v=norm(sy[j]);
+      if(!v) continue;
+      sp.push(v);
+      sc.push(squash(v.replace(/ /g,"")));
+    }
+    d._sc = sc; d._sp = sp;
     var tk = normTokens(all), seen={}, out=[];
     for(var i=0;i<tk.length;i++){ if(!seen[tk[i]]){ seen[tk[i]]=1; out.push(tk[i]); } }
     d._t = out;
@@ -262,6 +274,14 @@ function lev(a,b){
 function score(d,q){
   var qt = normTokens(q);
   if(!qt.length) return null;
+  var nq0=norm(q), qc0=squash(nq0.replace(/ /g,""));
+  if(qc0.length>=2 && d._sc){
+    for(var si=0;si<d._sc.length;si++){
+      if(d._sc[si]===qc0) return {s:1000, matched:{}, fuzzy:false};
+      if(d._sc[si].indexOf(qc0)===0) return {s:800, matched:{}, fuzzy:false};
+      if(qc0.length>=5 && d._sc[si].indexOf(qc0)>=0) return {s:600, matched:{}, fuzzy:false};
+    }
+  }
   var dt=d._t, s=0, matched={}, fuzzy=false, covered=0, alpha=0;
   for(var k=0;k<qt.length;k++){
     var t=qt[k], best=0, bestTok=null, fz=false;
