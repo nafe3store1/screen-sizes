@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0f14">
+<title>مقاسات الشاشات</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<style>
+:root{
+  --bg:#0b0f14; --card:#131b24; --card2:#18232f; --line:#233141;
+  --txt:#e9f0f7; --muted:#8ba0b6; --acc:#2dd4a7; --acc2:#3b82f6; --warn:#f59e0b; --bad:#ef4444;
+  --r:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:"Noto Kufi Arabic","Noto Sans Arabic",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  font-size:15px;line-height:1.5;overscroll-behavior-y:contain}
+body{padding-bottom:24px}
+.wrap{max-width:600px;margin:0 auto;padding:0 14px}
+button{font-family:inherit;font-size:14px;color:var(--txt);background:var(--card2);border:1px solid var(--line);
+  border-radius:11px;padding:9px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+button:active{transform:scale(.98)}
+button.primary{background:linear-gradient(180deg,#2dd4a7,#16a37c);color:#04201a;border-color:#2dd4a7;font-weight:700}
+input{font-family:inherit;font-size:15px;color:var(--txt);background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:11px 13px;width:100%;outline:none}
+input:focus{border-color:#2c4a5e;box-shadow:0 0 0 3px rgba(45,212,167,.08)}
+header{position:sticky;top:0;z-index:30;background:rgba(11,15,20,.92);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);padding:10px 0}
+.hrow{display:flex;align-items:center;gap:10px}
+.logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(140deg,#2dd4a7,#3b82f6);
+  display:grid;place-items:center;font-weight:800;font-size:15px;color:#05221b;flex:0 0 auto}
+h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
+.sub{font-size:11px;color:var(--muted);margin-top:-2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62vw}
+.spacer{flex:1}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 0 rgba(45,212,167,.6);
+  animation:pulse 2.2s infinite;flex:0 0 auto}
+.dot.off{background:var(--bad);animation:none;box-shadow:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(45,212,167,.45)}70%{box-shadow:0 0 0 8px rgba(45,212,167,0)}100%{box-shadow:0 0 0 0 rgba(45,212,167,0)}}
+.stat{font-size:11px;color:var(--muted)}
+.iconbtn{width:36px;height:36px;padding:0;border-radius:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.searchbox{position:relative;margin-top:12px}
+.searchbox .mag{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;pointer-events:none}
+#q{padding-inline-start:36px;padding-inline-end:12px}
+.sugg{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.sugg li{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:9px 11px;cursor:pointer;
+  display:flex;align-items:center;gap:8px}
+.sugg li .nm{font-weight:600;font-size:14px}
+.sugg li .br{font-size:11px;color:var(--muted)}
+.sugg li .sz{margin-inline-start:auto;font-variant-numeric:tabular-nums;font-size:12px;color:var(--acc);white-space:nowrap}
+.chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+#simChips .chip{max-width:calc(50% - 4px);font-size:11.5px;padding:6px 9px}
+.chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer;color:var(--txt);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.act{border-color:var(--acc);color:var(--acc)}
+#devCard{margin-top:12px;display:none}
+.devtop{display:flex;align-items:flex-start;gap:10px}
+.devname{font-size:16px;font-weight:700}
+.devar{font-size:12px;color:var(--muted)}
+.bigsz{font-size:30px;font-weight:800;letter-spacing:.5px;font-variant-numeric:tabular-nums;
+  background:linear-gradient(90deg,#2dd4a7,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.25}
+.unit{font-size:13px;color:var(--muted);font-weight:400;-webkit-text-fill-color:var(--muted)}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.meta span{font-size:11px;color:var(--muted);background:var(--card2);border:1px solid var(--line);
+  border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums}
+.simtitle{font-size:12px;color:var(--muted);margin:12px 0 0}
+#frameWrap{margin-top:12px;background:#0d141b;border:1px solid var(--line);border-radius:var(--r);
+  padding:12px;display:flex;justify-content:center;align-items:flex-start;min-height:120px;position:relative;overflow:hidden}
+#frame{position:relative;border:2px solid #33506b;border-radius:12px;background:#0a1016;overflow:hidden;
+  box-shadow:0 10px 30px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.02)}
+#frame iframe{border:0;position:absolute;top:0;left:0;transform-origin:top left;background:#fff}
+#frame .ph{position:absolute;inset:0;display:grid;place-items:center;color:#3c556e;font-size:12px;text-align:center;padding:10px}
+.fbadge{position:absolute;top:6px;inset-inline-start:6px;background:rgba(6,14,20,.82);border:1px solid #2b4358;
+  color:#9fd8c8;font-size:10px;padding:2px 7px;border-radius:7px;font-variant-numeric:tabular-nums;z-index:5;pointer-events:none}
+.fzoom{position:absolute;bottom:6px;inset-inline-end:6px;background:rgba(6,14,20,.82);border:1px solid #2b4358;
+  color:var(--muted);font-size:10px;padding:2px 7px;border-radius:7px;z-index:5;pointer-events:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row>button{flex:1 1 auto;min-width:0}
+.custom{display:none;gap:8px;margin-top:10px;align-items:center}
+.custom.on{display:flex}
+.custom input{width:84px;text-align:center;font-variant-numeric:tabular-nums}
+.urlrow{display:flex;gap:8px;margin-top:10px}
+.urlrow input{flex:1;font-size:13px}
+.note{font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6}
+.note b{color:#c9d6e3;font-weight:600}
+.toast{position:fixed;bottom:16px;inset-inline:0;margin:0 auto;width:max-content;max-width:92%;
+  background:#16242f;border:1px solid #2c4459;color:#dff3ec;padding:9px 14px;border-radius:11px;font-size:13px;
+  opacity:0;transform:translateY(10px);transition:.25s;z-index:60;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+footer{margin-top:18px;text-align:center;font-size:11px;color:#5c7288;line-height:1.8}
+footer b{color:#7e93a8}
+.hidden{display:none!important}
+@media (min-width:620px){ .wrap{padding:0 20px} h1{font-size:19px} .bigsz{font-size:34px} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hrow">
+    <div class="logo">م</div>
+    <div>
+      <h1>مقاسات الشاشات</h1>
+      <div class="sub">اسم الموبايل → مقاسه بالـdp</div>
+    </div>
+    <div class="spacer"></div>
+    <div class="dot" id="dot" title=""></div>
+    <span class="stat" id="netTxt">متصل</span>
+    <button id="btnUpdate" style="padding:8px 10px;font-size:12px">تحديث</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="searchbox">
+    <span class="mag">🔍</span>
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="هونر 400، Redmi Note 8 Pro، جالكسي A15…">
+  </div>
+  <ul class="sugg" id="sugg"></ul>
+
+  <div class="card" id="devCard">
+    <div class="devtop">
+      <div style="flex:1;min-width:0">
+        <div class="devname" id="devName">—</div>
+        <div class="devar" id="devAr">—</div>
+      </div>
+    </div>
+    <div class="bigsz"><span id="devSize" dir="ltr" style="unicode-bidi:isolate">0 × 0</span> <span class="unit">dp</span></div>
+    <div class="meta" id="devMeta"></div>
+    <div class="simtitle">مقاسات مشابهة:</div>
+    <div class="chips" id="simChips"></div>
+  </div>
+
+  <div class="card" style="margin-top:12px;padding:10px 12px 12px">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div style="font-size:12px;color:var(--muted)">معاينة حقيقية بالمقاس</div>
+      <div class="spacer"></div>
+      <div style="font-size:11px;color:var(--muted)" id="orientTxt">طولي</div>
+    </div>
+    <div id="frameWrap">
+      <div id="frame">
+        <div class="fbadge" id="fbadge" dir="ltr">—</div>
+        <div class="fzoom" id="fzoom">—</div>
+        <div class="ph" id="framePh">اختار جهاز فوق</div>
+      </div>
+    </div>
+    <div class="row">
+      <button id="btnRotate">⟲ تدوير</button>
+      <button id="btnCustom">✎ مقاس مخصص</button>
+      <button id="btnMeasure">قِس شاشتي</button>
+      <button id="btnShot" class="primary">لقطة ⤓</button>
+    </div>
+    <div class="custom" id="customRow">
+      <input id="cw" type="number" inputmode="numeric" placeholder="عرض">
+      <span style="color:var(--muted)">×</span>
+      <input id="ch" type="number" inputmode="numeric" placeholder="طول">
+      <button class="primary" id="btnApplyCustom">طبّق</button>
+    </div>
+    <div class="urlrow">
+      <input id="url" type="url" inputmode="url" placeholder="https://… رابط يفتح جوه الإطار" dir="ltr">
+      <button id="btnOpenUrl">فتح</button>
+    </div>
+    <div class="note" id="frameNote">لو ظهر مربع فاضي: الموقع بيمنع العرض جوه إطار. <b>افتحه في تاب جديد</b> أو جرّب موقع تاني.</div>
+  </div>
+
+  <div class="card" style="margin-top:12px;padding:10px 12px">
+    <div style="font-size:12px;color:var(--muted);margin-bottom:7px">مقاسات سريعة</div>
+    <div class="chips" id="quickChips"></div>
+  </div>
+
+  <footer>
+    <div><b>مقاسات الشاشات</b> — نسخة <span id="ver">1.0</span></div>
+    <div id="dbInfo">—</div>
+    <div style="margin-top:6px">تصميم خالد نافع</div>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+var DATA_URL = "https://raw.githubusercontent.com/nafe3store1/screen-sizes/main/devices.json";
+var LS_DATA="msz.data.v1", LS_LAST="msz.last", LS_CUSTOM="msz.custom", LS_MY="msz.myscreen";
+var DEVICES=[], DBVER=0, DBUPD="", cur=null, landscape=false, curUrl="";
+
+function $(s){return document.querySelector(s)}
+function toast(t){var el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(function(){el.classList.remove("on")},2600)}
+
+function norm(s){
+  return (s==null?"":String(s)).toLowerCase()
+    .replace(/[\u0660-\u0669]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-1632+48)})
+    .replace(/[\u06F0-\u06F9]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-1776+48)})
+    .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+    .replace(/[\u064B-\u065F\u0640]/g,"")
+    .replace(/[^a-z0-9\u0600-\u06FF]+/g," ").trim();
+}
+function tokens(s){return norm(s).split(" ").filter(Boolean)}
+
+function buildIndex(list){
+  list.forEach(function(d){
+    d._n = norm(d.name+" "+(d.ar||"")+" "+(d.brand||""));
+    d._t = tokens(d.name+" "+(d.ar||"")+" "+(d.brand||""));
+  });
+}
+
+function score(d,q){
+  var nq=norm(q); if(!nq) return 0;
+  var s=0;
+  if(d._n.indexOf(nq)===0) s+=100;
+  else if(d._n.indexOf(" "+nq)>=0) s+=70;
+  else if(d._n.indexOf(nq)>=0) s+=45;
+  var qt=tokens(q), dt=d._t, hit=0;
+  qt.forEach(function(t){ if(dt.some(function(x){return x.indexOf(t)===0||x.indexOf(t)>=0})) hit++; });
+  s += hit*12;
+  if(hit===qt.length && qt.length) s+=25;
+  if(d.measured) s+=3;
+  return s;
+}
+
+function search(q){
+  if(!norm(q)) return [];
+  var r=DEVICES.map(function(d){return {d:d,s:score(d,q)}}).filter(function(x){return x.s>=12});
+  r.sort(function(a,b){return b.s-a.s || a.d.w-b.d.w});
+  return r.slice(0,7).map(function(x){return x.d});
+}
+
+function renderSugg(q){
+  var ul=$("#sugg"), list=search(q);
+  ul.innerHTML="";
+  if(!norm(q)){ ul.classList.add("hidden"); return; }
+  ul.classList.remove("hidden");
+  if(!list.length){
+    ul.innerHTML='<li style="cursor:default"><span class="nm">مفيش نتيجة — استخدم «مقاس مخصص»</span></li>';
+    return;
+  }
+  list.forEach(function(d){
+    var li=document.createElement("li");
+    li.innerHTML='<span class="nm">'+esc(d.name)+'</span><span class="br">'+esc(d.brand)+'</span><span class="sz" dir="ltr">'+d.w+"×"+d.h+'</span>';
+    li.onclick=function(){ select(d); $("#q").value=d.name; ul.classList.add("hidden"); };
+    ul.appendChild(li);
+  });
+}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+function similar(d,n){
+  var ar0=d.w/d.h;
+  var scored=DEVICES.filter(function(x){return x.id!==d.id && x.brand!=='Generic'})
+    .map(function(x){
+      var ar=x.w/x.h;
+      var dist=Math.abs(x.w-d.w)*1.0+Math.abs(x.h-d.h)*0.45+Math.abs(ar-ar0)*260;
+      return {x:x,dist:dist};
+    }).sort(function(a,b){return a.dist-b.dist});
+  var out=[], seen={};
+  seen[d.w+"x"+d.h]=1;
+  for(var i=0;i<scored.length && out.length<n;i++){
+    var k=scored[i].x.w+"x"+scored[i].x.h;
+    if(seen[k]) continue; seen[k]=1; out.push(scored[i].x);
+  }
+  return out;
+}
+
+function select(d, opts){
+  opts=opts||{};
+  cur=d; landscape=false;
+  localStorage.setItem(LS_LAST, d.id);
+  $("#devCard").style.display="block";
+  $("#devName").textContent=d.name;
+  $("#devAr").textContent=(d.ar&&d.ar!==d.name? d.ar+" · ":"")+d.brand;
+  var meta=[];
+  if(d.inch) meta.push(d.inch.toFixed(d.inch%1?2:0)+" بوصة");
+  meta.push("DPR "+fmt(d.dpr));
+  if(d.px && d.px[0]) meta.push(d.px[0]+"×"+d.px[1]+" بكسل");
+  meta.push(d.measured?"مقاس متأكد":"مقاس محسوب");
+  $("#devMeta").innerHTML=meta.map(function(m){return "<span>"+esc(m)+"</span>"}).join("");
+  var sim=similar(d,4);
+  $("#simChips").innerHTML="";
+  sim.forEach(function(s){
+    var c=document.createElement("div"); c.className="chip";
+    c.textContent=s.name+" · \u2066"+s.w+"×"+s.h+"\u2069";
+    c.onclick=function(){ select(s); window.scrollTo({top:0,behavior:"smooth"}); };
+    $("#simChips").appendChild(c);
+  });
+  if(!opts.keepUrl) setUrl("");
+  renderPreview();
+}
+function fmt(n){ return (Math.round(n*100)/100).toString(); }
+
+function setSize(w,h,label){
+  cur={id:"custom",name:label||"مقاس مخصص",ar:"",brand:"مخصص",w:w,h:h,px:[0,0],inch:0,dpr:0,measured:false,custom:true};
+  landscape=false;
+  $("#devCard").style.display="block";
+  $("#devName").textContent=cur.name;
+  $("#devAr").textContent="عرض "+w+" × طول "+h+" dp";
+  $("#devMeta").innerHTML="<span>مقاس يدوي</span>";
+  $("#simChips").innerHTML="";
+  similar(cur,4).forEach(function(s){
+    var c=document.createElement("div"); c.className="chip"; c.textContent=s.name+" · \u2066"+s.w+"×"+s.h+"\u2069";
+    c.onclick=function(){ select(s); };
+    $("#simChips").appendChild(c);
+  });
+  renderPreview();
+}
+
+function renderPreview(){
+  if(!cur) return;
+  var w = landscape? cur.h : cur.w;
+  var h = landscape? cur.w : cur.h;
+  var box=$("#frameWrap"), frame=$("#frame");
+  var availW = box.clientWidth - 24;
+  var maxH = Math.min(window.innerHeight*0.38, 420);
+  var s = Math.min(availW/w, maxH/h, 1);
+  if(!isFinite(s)||s<=0) s=0.3;
+  frame.style.width=Math.round(w*s)+"px";
+  frame.style.height=Math.round(h*s)+"px";
+  $("#fbadge").textContent=w+" × "+h+" dp";
+  $("#fzoom").textContent=Math.round(s*100)+"%";
+  $("#orientTxt").textContent=landscape?"عرضي":"طولي";
+  $("#devSize").textContent=w+" × "+h;
+  var ph=$("#framePh");
+  var old=frame.querySelector("iframe");
+  if(curUrl){
+    if(old){ old.style.width=w+"px"; old.style.height=h+"px"; old.style.transform="scale("+s+")"; ph.style.display="none"; }
+    else{
+      var f=document.createElement("iframe");
+      f.setAttribute("referrerpolicy","no-referrer");
+      f.style.width=w+"px"; f.style.height=h+"px"; f.style.transform="scale("+s+")";
+      f.src=curUrl; ph.style.display="none";
+      f.onload=function(){};
+      frame.appendChild(f);
+    }
+  }else{
+    if(old) old.remove();
+    ph.style.display="grid"; ph.textContent=""; ph.innerHTML="<div dir=\"ltr\" style=\"unicode-bidi:isolate\">"+w+" × "+h+" dp</div>";
+  }
+}
+function setUrl(u){
+  curUrl=(u||"").trim();
+  var frame=$("#frame");
+  var old=frame.querySelector("iframe");
+  if(old) old.remove();
+  if(curUrl){
+    $("#url").value=curUrl;
+    renderPreview();
+    setTimeout(function(){
+      var f=frame.querySelector("iframe");
+      if(f && (!f.contentWindow)) { $("#frameNote").classList.remove("hidden"); }
+    },4000);
+  }else{
+    $("#url").value="";
+    renderPreview();
+  }
+}
+
+/* ---- capture ---- */
+function capture(){
+  var frame=$("#frame"), r=frame.getBoundingClientRect();
+  if(window.AndroidBridge && window.AndroidBridge.capture){
+    try{ window.AndroidBridge.capture(Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)); }catch(e){ toast("مش قادر أخذ اللقطة"); }
+    return;
+  }
+  // web fallback: draw a size card
+  var w=landscape?cur.h:cur.w, h=landscape?cur.w:cur.h;
+  var scale=2, pad=28, W=(w*0.6+pad*2), H=(h*0.6+pad*2);
+  var c=document.createElement("canvas"); c.width=Math.round(W*scale); c.height=Math.round(H*scale);
+  var x=c.getContext("2d"); x.scale(scale,scale);
+  x.fillStyle="#0b0f14"; x.fillRect(0,0,W,H);
+  x.strokeStyle="#2dd4a7"; x.lineWidth=2; x.strokeRect(pad,pad,W-pad*2,H-pad*2);
+  x.fillStyle="#e9f0f7"; x.font="bold 26px 'Noto Kufi Arabic',sans-serif"; x.textAlign="center";
+  x.fillText(w+" × "+h+" dp",W/2,H/2-8);
+  x.fillStyle="#8ba0b6"; x.font="16px 'Noto Kufi Arabic',sans-serif";
+  x.fillText((cur.name||"")+(landscape?" (عرضي)":" (طولي)"),W/2,H/2+24);
+  var a=document.createElement("a"); a.download="size-"+w+"x"+h+".png"; a.href=c.toDataURL("image/png"); a.click();
+  toast("اتحملت صورة المقاس — في التطبيق اللقطة بتبقى للمحتوى نفسه");
+}
+
+/* ---- measure ---- */
+function measure(){
+  var sw=Math.round(window.screen.width), sh=Math.round(window.screen.height);
+  var iw=Math.round(window.innerWidth), ih=Math.round(window.innerHeight);
+  var txt="شاشتك: "+sw+" × "+sh+" dp\nمساحة العرض المتاحة: "+iw+" × "+ih+" dp";
+  toast("شاشتك "+sw+"×"+sh+" dp");
+  if(confirm(txt+"\n\nأحفظها كـ«شاشتي»؟")){
+    localStorage.setItem(LS_MY, JSON.stringify({w:sw,h:sh}));
+    setSize(sw,sh,"شاشتي");
+  }
+}
+
+/* ---- data ---- */
+function loadLocal(){
+  try{
+    var raw=localStorage.getItem(LS_DATA);
+    if(raw){ var o=JSON.parse(raw); if(o&&o.devices&&o.devices.length){ apply(o); return true; } }
+  }catch(e){}
+  return false;
+}
+function apply(o){
+  DEVICES=o.devices; DBVER=o.version||0; DBUPD=o.updated||"";
+  buildIndex(DEVICES);
+  $("#dbInfo").textContent="قاعدة الأجهزة: "+DEVICES.length+" جهاز · تحديث "+DBUPD;
+  renderQuick();
+  if(!cur){
+    var last=localStorage.getItem(LS_LAST);
+    var d=last?DEVICES.filter(function(x){return x.id===last})[0]:null;
+    if(!d) d=DEVICES.filter(function(x){return x.id==="honor-400"})[0]||DEVICES[0];
+    if(d) select(d,{keepUrl:true});
+  }
+}
+function renderQuick(){
+  var quick=[{n:"360×800",w:360,h:800},{n:"393×873",w:393,h:873},{n:"412×915",w:412,h:915},{n:"800×1280",w:800,h:1280},{n:"شاشتي",my:true}];
+  var box=$("#quickChips"); box.innerHTML="";
+  quick.forEach(function(q){
+    if(q.my && !localStorage.getItem(LS_MY)) return;
+    var c=document.createElement("div"); c.className="chip"; c.textContent=q.n;
+    c.onclick=function(){
+      if(q.my){ var m=JSON.parse(localStorage.getItem(LS_MY)); setSize(m.w,m.h,"شاشتي"); }
+      else setSize(q.w,q.h,"مقاس "+q.n);
+      window.scrollTo({top:0,behavior:"smooth"});
+    };
+    box.appendChild(c);
+  });
+}
+function loadBundled(){
+  if(loadLocal()) return;
+  var xhr=new XMLHttpRequest();
+  xhr.open("GET","./devices.json",true);
+  xhr.onload=function(){
+    try{ var o=JSON.parse(xhr.responseText); apply(o); localStorage.setItem(LS_DATA,JSON.stringify(o)); }
+    catch(e){ $("#dbInfo").textContent="مش قادر أقرا قاعدة الأجهزة"; }
+  };
+  xhr.onerror=function(){ $("#dbInfo").textContent="مش قادر أقرا قاعدة الأجهزة"; };
+  xhr.send();
+}
+function updateDb(force){
+  if(!navigator.onLine){ if(force) toast("مفيش نت — القائمة المحفوظة شغالة"); return; }
+  var url=DATA_URL+"?t="+Date.now();
+  fetch(url,{cache:"no-store"}).then(function(r){ return r.json(); }).then(function(o){
+    if(!o||!o.devices||!o.devices.length) throw new Error("bad");
+    if(!force && o.version<=DBVER){ if(force) toast("القائمة محدثة بالفعل"); return; }
+    apply(o); localStorage.setItem(LS_DATA,JSON.stringify(o));
+    if(force) toast("اتحدثت القائمة: "+DEVICES.length+" جهاز");
+  }).catch(function(){ if(force) toast("التحديث فشل — القائمة المحفوظة شغالة"); });
+}
+
+/* ---- events ---- */
+$("#q").addEventListener("input",function(e){ renderSugg(e.target.value); });
+$("#q").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){ var l=search($("#q").value); if(l.length) select(l[0]); $("#sugg").classList.add("hidden"); }
+});
+$("#btnRotate").onclick=function(){ landscape=!landscape; renderPreview(); };
+$("#btnCustom").onclick=function(){ $("#customRow").classList.toggle("on"); };
+$("#btnApplyCustom").onclick=function(){
+  var w=parseInt($("#cw").value,10), h=parseInt($("#ch").value,10);
+  if(!(w>0&&h>0)){ toast("اكتب العرض والطول بالأرقام"); return; }
+  setSize(w,h,"مقاس "+w+"×"+h);
+  $("#customRow").classList.remove("on");
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+$("#btnMeasure").onclick=measure;
+$("#btnShot").onclick=capture;
+$("#btnOpenUrl").onclick=function(){ setUrl($("#url").value); };
+$("#url").addEventListener("keydown",function(e){ if(e.key==="Enter") setUrl($("#url").value); });
+$("#btnUpdate").onclick=function(){ updateDb(true); };
+window.addEventListener("online",function(){ setNet(true); });
+window.addEventListener("offline",function(){ setNet(false); });
+window.addEventListener("resize",function(){ renderPreview(); });
+
+function setNet(on){
+  $("#dot").className="dot"+(on?"":" off");
+  $("#netTxt").textContent=on?"متصل":"غير متصل";
+}
+
+/* ---- deep links: #q=.. #dev=.. #size=WxH ---- */
+function applyHash(){
+  var h=(location.hash||"").replace(/^#/,"");
+  if(!h) return;
+  var p=new URLSearchParams(h);
+  if(p.get("dev")){
+    var d=DEVICES.filter(function(x){return x.id===p.get("dev")})[0];
+    if(d){ select(d); }
+  }
+  if(p.get("size")){
+    var m=/^(\d+)x(\d+)$/i.exec(p.get("size"));
+    if(m) setSize(parseInt(m[1],10),parseInt(m[2],10),"مقاس "+m[1]+"×"+m[2]);
+  }
+  if(p.get("q")){ $("#q").value=p.get("q"); renderSugg(p.get("q")); }
+  if(p.get("url")){ setUrl(p.get("url")); }
+}
+
+/* ---- boot ---- */
+function boot(){
+  setNet(navigator.onLine!==false);
+  loadBundled();
+  setTimeout(applyHash, 60);
+  window.addEventListener("hashchange", applyHash);
+  setTimeout(function(){ updateDb(false); }, 1200);
+  if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
+    navigator.serviceWorker.register("./sw.js").catch(function(){});
+  }
+  $("#ver").textContent="1.0";
+}
+boot();
+})();
+</script>
+</body>
+</html>
