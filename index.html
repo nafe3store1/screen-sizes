@@ -599,7 +599,7 @@ $("#btnCustom").onclick=function(){ $("#customRow").classList.toggle("on"); };
 $("#btnApplyCustom").onclick=function(){
   var w=parseInt($("#cw").value,10), h=parseInt($("#ch").value,10);
   if(!(w>0&&h>0)){ toast("اكتب العرض والطول بالأرقام"); return; }
-  setSize(w,h,"مقاس "+Math.max(w,h)+"×"+Math.min(w,h));
+  setSize(w,h,"مقاس \u2066"+Math.max(w,h)+"×"+Math.min(w,h)+"\u2069 مم");
   $("#customRow").classList.remove("on");
   window.scrollTo({top:0,behavior:"smooth"});
 };
