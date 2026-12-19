@@ -46,8 +46,8 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
 .sugg{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
 .sugg li{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:9px 11px;cursor:pointer;
   display:flex;align-items:center;gap:8px}
-.sugg li .nm{font-weight:600;font-size:14px}
-.sugg li .br{font-size:11px;color:var(--muted)}
+.sugg li .nm{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56%}
+.sugg li .br{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%;direction:ltr;text-align:right}
 .sugg li .sz{margin-inline-start:auto;font-variant-numeric:tabular-nums;font-size:12px;color:var(--acc);white-space:nowrap}
 .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 #simChips .chip{max-width:100%;font-size:11.5px;padding:6px 10px}
@@ -111,7 +111,7 @@ footer b{color:#7e93a8}
 <div class="wrap">
   <div class="searchbox">
     <span class="mag">🔍</span>
-    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="هونر 400، Redmi Note 8 Pro، جالكسي A15…">
+    <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="هونر ٤٠٠، ريدمي نوت ٨ برو، سامسونج جالاكسي ايه ١٥…">
   </div>
   <ul class="sugg" id="sugg"></ul>
 
@@ -196,22 +196,35 @@ function tokens(s){return norm(s).split(" ").filter(Boolean)}
 
 function buildIndex(list){
   list.forEach(function(d){
-    d._n = norm(d.name+" "+(d.ar||"")+" "+(d.brand||""));
-    d._t = tokens(d.name+" "+(d.ar||"")+" "+(d.brand||""));
+    var all = d.name+" "+(d.ar||"")+" "+(d.brand||"")+" "+((d.aliases||[]).join(" "));
+    d._n = norm(all);
+    d._t = tokens(all);
   });
 }
 
 function score(d,q){
   var nq=norm(q); if(!nq) return 0;
+  var qt=tokens(q); if(!qt.length) return 0;
   var s=0;
-  if(d._n.indexOf(nq)===0) s+=100;
-  else if(d._n.indexOf(" "+nq)>=0) s+=70;
-  else if(d._n.indexOf(nq)>=0) s+=45;
-  var qt=tokens(q), dt=d._t, hit=0;
-  qt.forEach(function(t){ if(dt.some(function(x){return x.indexOf(t)===0||x.indexOf(t)>=0})) hit++; });
-  s += hit*12;
-  if(hit===qt.length && qt.length) s+=25;
-  if(d.measured) s+=3;
+  if(d._n.indexOf(nq)===0) s+=140;
+  else if((" "+d._n).indexOf(" "+nq)>=0) s+=95;
+  else if(d._n.indexOf(nq)>=0) s+=60;
+  var hit=0, partial=0, dt=d._t;
+  qt.forEach(function(t){
+    var exact=false, pre=false;
+    for(var i=0;i<dt.length;i++){
+      var x=dt[i];
+      if(x===t){ exact=true; break; }
+      if(x.indexOf(t)===0) pre=true;
+      else if(t.length>2 && x.indexOf(t)>=0) pre=true;
+    }
+    if(exact){ hit++; s+=16; } else if(pre){ partial++; s+=9; }
+  });
+  var covered=hit+partial;
+  if(!covered) return 0;
+  if(covered===qt.length) s+=45;
+  if(hit===qt.length) s+=15;
+  if(d.measured) s+=2;
   return s;
 }
 
@@ -228,13 +241,13 @@ function renderSugg(q){
   if(!norm(q)){ ul.classList.add("hidden"); return; }
   ul.classList.remove("hidden");
   if(!list.length){
-    ul.innerHTML='<li style="cursor:default"><span class="nm">مفيش نتيجة — استخدم «مقاس مخصص»</span></li>';
+    ul.innerHTML='<li style="cursor:default"><span class="nm">مفيش نتيجة — جرّب عربي أو إنجليزي، أو «مقاس مخصص»</span></li>';
     return;
   }
   list.forEach(function(d){
     var li=document.createElement("li");
-    li.innerHTML='<span class="nm">'+esc(d.name)+'</span><span class="br">'+esc(d.brand)+'</span><span class="sz" dir="ltr">'+d.w+"×"+d.h+'</span>';
-    li.onclick=function(){ select(d); $("#q").value=d.name; ul.classList.add("hidden"); };
+    li.innerHTML='<span class="nm">'+esc(d.ar||d.name)+'</span><span class="br">'+esc(d.name)+'</span><span class="sz" dir="ltr">'+d.w+"×"+d.h+'</span>';
+    li.onclick=function(){ select(d); $("#q").value=(d.ar||d.name); ul.classList.add("hidden"); };
     ul.appendChild(li);
   });
 }
@@ -262,8 +275,8 @@ function select(d, opts){
   cur=d; landscape=false;
   localStorage.setItem(LS_LAST, d.id);
   $("#devCard").style.display="block";
-  $("#devName").textContent=d.name;
-  $("#devAr").textContent=(d.ar&&d.ar!==d.name? d.ar+" · ":"")+d.brand;
+  $("#devName").textContent=d.ar||d.name;
+  $("#devAr").textContent=d.name;
   var meta=[];
   if(d.inch) meta.push(d.inch.toFixed(d.inch%1?2:0)+" بوصة");
   meta.push("DPR "+fmt(d.dpr));
@@ -275,7 +288,7 @@ function select(d, opts){
   $("#simChips").innerHTML="";
   sim.forEach(function(s){
     var c=document.createElement("div"); c.className="chip";
-    c.textContent=s.name+" · \u2066"+s.w+"×"+s.h+"\u2069";
+    c.textContent=shortAr(s)+" · \u2066"+s.w+"×"+s.h+"\u2069";
     c.onclick=function(){ select(s); window.scrollTo({top:0,behavior:"smooth"}); };
     $("#simChips").appendChild(c);
   });
@@ -283,6 +296,15 @@ function select(d, opts){
   renderPreview();
 }
 function fmt(n){ return (Math.round(n*100)/100).toString(); }
+var BRANDS_AR=["سامسونج","شاومي","هونر","هواوي","ريلمي","أوبو","فيفو","انفينكس","تكنو","نوكيا","موتورولا","ون بلس","جوجل","آبل","تابلت","لينوفو","مقاس"];
+function shortAr(d){
+  var a=d.ar||d.name;
+  for(var i=0;i<BRANDS_AR.length;i++){
+    var b=BRANDS_AR[i];
+    if(a.indexOf(b+" ")===0) return a.slice(b.length+1);
+  }
+  return a;
+}
 
 function setSize(w,h,label){
   cur={id:"custom",name:label||"مقاس مخصص",ar:"",brand:"مخصص",w:w,h:h,px:[0,0],inch:0,dpr:0,measured:false,custom:true};
@@ -294,7 +316,7 @@ function setSize(w,h,label){
   $("#calcNote").style.display="none";
   $("#simChips").innerHTML="";
   similar(cur,4).forEach(function(s){
-    var c=document.createElement("div"); c.className="chip"; c.textContent=s.name+" · \u2066"+s.w+"×"+s.h+"\u2069";
+    var c=document.createElement("div"); c.className="chip"; c.textContent=shortAr(s)+" · \u2066"+s.w+"×"+s.h+"\u2069";
     c.onclick=function(){ select(s); };
     $("#simChips").appendChild(c);
   });
@@ -505,7 +527,7 @@ function boot(){
   if("serviceWorker" in navigator && location.protocol.indexOf("http")===0 && location.hostname.indexOf("app.local")<0){
     navigator.serviceWorker.register("./sw.js").catch(function(){});
   }
-  $("#ver").textContent="1.0";
+  $("#ver").textContent="1.3";
 }
 boot();
 })();
