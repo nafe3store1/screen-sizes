@@ -328,7 +328,7 @@ function renderSugg(q){
     li.innerHTML='<span class="nm">'+esc(shortAr(d))+'</span>'+
       '<span class="br">'+hl(d, sc.matched)+'</span>'+
       (sc.fuzzy?'<span class="fz">≈</span>':'')+
-      '<span class="sz" dir="ltr">'+d.w+"×"+d.h+'</span>';
+      '<span class="sz">'+mmText(d)+'</span>';
     li.onclick=function(){ select(d); $("#q").value=(d.ar||d.name); ul.classList.add("hidden"); };
     ul.appendChild(li);
   });
