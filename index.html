@@ -67,6 +67,14 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
 .bigsz{font-size:30px;font-weight:800;letter-spacing:.5px;font-variant-numeric:tabular-nums;
   background:linear-gradient(90deg,#2dd4a7,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.25}
 .unit{font-size:13px;color:var(--muted);font-weight:400;-webkit-text-fill-color:var(--muted)}
+.mmlabel{font-size:11px;color:var(--muted);margin-top:12px}
+.mmval{font-size:27px;font-weight:800;letter-spacing:.3px;font-variant-numeric:tabular-nums;line-height:1.35}
+.mmval small{font-size:12px;font-weight:400;color:var(--muted)}
+.mmval.unv{font-size:14px;font-weight:700;color:#fca5a5}
+.prot{margin-top:7px;border-top:1px dashed var(--line);padding-top:7px}
+.prow{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);padding:2px 0}
+.prow b{color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
+.pnote{font-size:10.5px;color:var(--muted);margin-top:5px;line-height:1.55}
 .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .meta span{font-size:11px;color:var(--muted);background:var(--card2);border:1px solid var(--line);
   border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums}
@@ -130,14 +138,21 @@ footer b{color:#7e93a8}
       </div>
       <span class="badge" id="cardBadge">الجهاز المختار</span>
     </div>
-    <div class="bigsz"><span id="devSize" dir="ltr" style="unicode-bidi:isolate">0 × 0</span> <span class="unit">dp</span></div>
+    <div class="mmlabel" id="mmLabel">مقاس الشاشة بالمليمتر (طول × عرض)</div>
+    <div class="mmval" id="mmVal" dir="ltr">—</div>
+    <div class="prot" id="protBlock">
+      <div class="prow" id="rowGlass"><span>مقاس اللصقة — زجاج كامل</span><b id="protGlass" dir="ltr">—</b></div>
+      <div class="prow"><span>مقاس اللصقة — فيلم شاشة</span><b id="protFilm" dir="ltr">—</b></div>
+      <div class="pnote" id="protNote">اللصقة بتتقطع على مقاس البودي (الزجاج الكامل) أو على الشاشة بس (الفيلم)، وبتختلف ١–٢ مم حسب ماركة الحماية.</div>
+    </div>
+    <div class="bigsz" style="margin-top:10px;font-size:22px"><span id="devSize" dir="ltr" style="unicode-bidi:isolate">0 × 0</span> <span class="unit">dp</span></div>
     <div class="meta" id="devMeta"></div>
     <div class="note" id="calcNote" style="display:none;margin-top:8px">المقاس محسوب من دقة الشاشة وكثافتها — لو جهازك مش مطابق، استخدم «قِس شاشتي».</div>
     <div class="simtitle">مقاسات مشابهة:</div>
     <div class="chips" id="simChips"></div>
   </div>
 
-  <div class="card" style="margin-top:12px;padding:10px 12px 12px">
+  <div class="card" id="previewCard" style="margin-top:12px;padding:10px 12px 12px">
     <div style="display:flex;align-items:center;gap:8px">
       <div style="font-size:12px;color:var(--muted)">معاينة حقيقية بالمقاس</div>
       <div class="spacer"></div>
@@ -301,7 +316,8 @@ function renderSugg(q){
   ul.classList.remove("hidden");
   if(!list.length){
     ul.innerHTML='<li style="cursor:default"><span class="nm">مفيش نتيجة — جرّب عربي أو إنجليزي، أو «مقاس مخصص»</span></li>';
-    if(cur){ $("#cardBadge").className="badge none"; $("#cardBadge").textContent="مفيش مطابقة"; $("#devCard").classList.add("dim"); }
+    $("#devCard").style.display="none";
+    $("#previewCard").style.display="none";
     return;
   }
   select(list[0].d, {noSave:true, keepUrl:true, badge:"best"});
@@ -335,6 +351,32 @@ function similar(d,n){
   return out;
 }
 
+function screenMM(d){
+  if(!d||!d.inch||!d.px||!d.px[0]||!d.px[1]) return null;
+  var D=25.4*d.inch, a=d.px[1]/d.px[0], k=Math.sqrt(1+a*a);
+  return [D/k, D*a/k];
+}
+function renderMM(d){
+  var m=d&&d.mm, sm=screenMM(d), mv=$("#mmVal");
+  var gl=$("#protGlass"), fm=$("#protFilm"), rg=$("#rowGlass");
+  if(d&&d.custom){
+    $("#mmLabel").textContent="مقاس مخصص — بالمليمتر";
+    mv.className="mmval unv"; mv.textContent="مفيش مقاس مليمتر لمقاس يدوي";
+    rg.style.display="none"; fm.textContent="—"; return;
+  }
+  if(m&&m.length>=2){
+    mv.className="mmval"; mv.innerHTML=fmt(m[1])+" × "+fmt(m[0])+" <small>مم</small>";
+    $("#mmLabel").textContent="مقاس الشاشة بالمليمتر (طول × عرض) — من مواصفات الشركة";
+    rg.style.display="flex";
+    gl.textContent=fmt(Math.round(m[1]-1))+" × "+fmt(Math.round(m[0]-1))+" مم";
+  }else{
+    mv.className="mmval unv"; mv.textContent="مقاس المليمتر غير متأكد";
+    $("#mmLabel").textContent="مقاس الشاشة بالمليمتر (طول × عرض)";
+    rg.style.display="none";
+  }
+  if(sm) fm.textContent=fmt(Math.round(sm[1]))+" × "+fmt(Math.round(sm[0]))+" مم"+(m?"":" (محسوب من القطر)");
+  else fm.textContent="—";
+}
 function select(d, opts){
   opts=opts||{};
   cur=d; landscape=false;
@@ -344,6 +386,8 @@ function select(d, opts){
   else { badge.className="badge pin"; badge.textContent="الجهاز المختار"; }
   $("#devCard").classList.remove("dim");
   $("#devCard").style.display="block";
+  $("#previewCard").style.display="block";
+  renderMM(d);
   $("#devName").textContent=d.ar||d.name;
   $("#devAr").textContent=d.name;
   var meta=[];
@@ -382,6 +426,7 @@ function setSize(w,h,label){
   $("#devName").textContent=cur.name;
   $("#devAr").textContent="عرض "+w+" × طول "+h+" dp";
   $("#devMeta").innerHTML="<span>مقاس يدوي</span>";
+  renderMM(cur);
   $("#calcNote").style.display="none";
   $("#simChips").innerHTML="";
   similar(cur,4).forEach(function(s){
