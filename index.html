@@ -603,12 +603,18 @@ function boot(){
   setNet(navigator.onLine!==false);
   loadBundled();
   setTimeout(applyHash, 60);
+  setTimeout(function(){
+    fetch("https://nafe3store1.github.io/screen-sizes/version.json?t="+Date.now(),{cache:"no-store"})
+      .then(function(r){return r.json();})
+      .then(function(o){ if(o&&o.versionName) $("#ver").textContent=o.versionName; })
+      .catch(function(){});
+  }, 2500);
   window.addEventListener("hashchange", applyHash);
   setTimeout(function(){ updateDb(false); }, 1200);
   if("serviceWorker" in navigator && location.protocol.indexOf("http")===0 && location.hostname.indexOf("app.local")<0){
     navigator.serviceWorker.register("./sw.js").catch(function(){});
   }
-  $("#ver").textContent="1.3";
+  $("#ver").textContent="1.7";
 }
 boot();
 })();
