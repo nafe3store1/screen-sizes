@@ -72,6 +72,14 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
 .mmval small{font-size:12px;font-weight:400;color:var(--muted)}
 .mmval.unv{font-size:14px;font-weight:700;color:#fca5a5}
 .mmsrc{font-size:10.5px;color:var(--muted);margin-top:1px}
+.art{display:flex;gap:14px;justify-content:center;align-items:flex-end;margin:12px 0 4px}
+.art figure{margin:0;text-align:center}
+.art figcaption{font-size:10.5px;color:var(--muted);margin-top:4px}
+.art svg{display:block}
+.syn{margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+.syn .st{font-size:10.5px;color:var(--muted);margin-bottom:5px}
+.syn .sc{display:flex;flex-wrap:wrap;gap:5px}
+.syn .sc span{font-size:10.5px;background:var(--card2);border:1px solid var(--line);border-radius:7px;padding:2px 7px;color:var(--text)}
 .prot{margin-top:7px;border-top:1px dashed var(--line);padding-top:7px}
 .prow{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);padding:2px 0}
 .prow b{color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
@@ -147,6 +155,8 @@ footer b{color:#7e93a8}
       <div class="prow"><span>مقاس اللصقة — فيلم شاشة</span><b id="protFilm" dir="ltr">—</b></div>
       <div class="pnote" id="protNote">اللصقة بتتقطع على مقاس البودي (الزجاج الكامل) أو على الشاشة بس (الفيلم)، وبتختلف ١–٢ مم حسب ماركة الحماية.</div>
     </div>
+    <div class="art" id="artBox"></div>
+    <div class="syn" id="synBox"><div class="st">أسماء تانية بتلاقي بيها الجهاز ده</div><div class="sc" id="synList"></div></div>
     <div class="note" id="calcNote" style="display:none;margin-top:8px">مقاس المليمتر ده محسوب من القطر لأنه مش متسجل من الشركة — لو مش مطابق، اختار جهاز تاني أو اكتب المقاس بنفسك.</div>
     <div class="simtitle">مقاسات مشابهة:</div>
     <div class="chips" id="simChips"></div>
@@ -387,6 +397,55 @@ function similar(d,n){
   return out.slice(0,n||8);
 }
 
+var PXMM=1.35;
+function svgPhone(d, side){
+  var m=mmOf(d); if(!m) return "";
+  var W=Math.round(m[0]*PXMM), H=Math.round(m[1]*PXMM);
+  var r=Math.round(Math.min(W,H)*0.12);
+  var g='<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" xmlns="http://www.w3.org/2000/svg">';
+  g+='<rect x="1" y="1" width="'+(W-2)+'" height="'+(H-2)+'" rx="'+r+'" fill="#0e1621" stroke="#3a5570" stroke-width="1.6"/>';
+  if(side==="front"){
+    var bz=Math.max(3,Math.round(W*0.055));
+    g+='<rect x="'+bz+'" y="'+bz+'" width="'+(W-2*bz)+'" height="'+(H-2*bz)+'" rx="'+Math.max(2,r-2)+'" fill="#0a1119" stroke="#22364a" stroke-width="1"/>';
+    var cx=W/2, cy=Math.max(5,Math.round(bz*0.9)), cr=Math.max(1.8,W*0.028);
+    g+='<circle cx="'+cx+'" cy="'+cy+'" r="'+cr+'" fill="#1d2c3c" stroke="#3a5570" stroke-width="1"/>';
+  }else{
+    var cam=d.cam||"topleft", cw=Math.round(W*0.34);
+    var px=Math.round(W*0.09), py=Math.round(W*0.09);
+    if(cam==="square"){
+      g+='<rect x="'+px+'" y="'+py+'" width="'+cw+'" height="'+cw+'" rx="'+Math.round(cw*0.22)+'" fill="#16222f" stroke="#3a5570" stroke-width="1.2"/>';
+      g+='<circle cx="'+(px+cw*0.3)+'" cy="'+(py+cw*0.3)+'" r="'+Math.max(1.6,cw*0.13)+'" fill="#2b3f55"/>';
+      g+='<circle cx="'+(px+cw*0.7)+'" cy="'+(py+cw*0.3)+'" r="'+Math.max(1.6,cw*0.13)+'" fill="#2b3f55"/>';
+      g+='<circle cx="'+(px+cw*0.5)+'" cy="'+(py+cw*0.72)+'" r="'+Math.max(1.4,cw*0.1)+'" fill="#22364a"/>';
+    }else if(cam==="vbar"){
+      var vh=Math.round(H*0.26);
+      g+='<rect x="'+px+'" y="'+py+'" width="'+cw+'" height="'+vh+'" rx="'+Math.round(cw*0.3)+'" fill="#16222f" stroke="#3a5570" stroke-width="1.2"/>';
+      g+='<circle cx="'+(px+cw/2)+'" cy="'+(py+cw*0.42)+'" r="'+Math.max(1.8,cw*0.16)+'" fill="#2b3f55"/>';
+      g+='<circle cx="'+(px+cw/2)+'" cy="'+(py+vh-cw*0.42)+'" r="'+Math.max(1.8,cw*0.16)+'" fill="#2b3f55"/>';
+    }else if(cam==="topcenter"){
+      g+='<rect x="'+Math.round((W-cw)/2)+'" y="'+py+'" width="'+cw+'" height="'+cw+'" rx="'+Math.round(cw*0.22)+'" fill="#16222f" stroke="#3a5570" stroke-width="1.2"/>';
+      g+='<circle cx="'+(W/2)+'" cy="'+(py+cw/2)+'" r="'+Math.max(1.8,cw*0.16)+'" fill="#2b3f55"/>';
+    }else{
+      g+='<rect x="'+px+'" y="'+py+'" width="'+cw+'" height="'+cw+'" rx="'+Math.round(cw*0.24)+'" fill="#16222f" stroke="#3a5570" stroke-width="1.2"/>';
+      g+='<circle cx="'+(px+cw*0.34)+'" cy="'+(py+cw*0.34)+'" r="'+Math.max(1.8,cw*0.15)+'" fill="#2b3f55"/>';
+      g+='<circle cx="'+(px+cw*0.68)+'" cy="'+(py+cw*0.62)+'" r="'+Math.max(1.6,cw*0.12)+'" fill="#22364a"/>';
+    }
+  }
+  return g+'</svg>';
+}
+function renderArt(d){
+  var box=$("#artBox"), list=$("#synList");
+  if(!box) return;
+  if(d&&d.custom){ box.innerHTML=""; if(list) list.innerHTML=""; return; }
+  var m=mmOf(d);
+  box.innerHTML = m? '<figure>'+svgPhone(d,"front")+'<figcaption>وش</figcaption></figure>'+
+                     '<figure>'+svgPhone(d,"back")+'<figcaption>ضهر</figcaption></figure>' : "";
+  if(list){
+    var sy=(d&&d.syn)||[], h="";
+    for(var i=0;i<sy.length && i<10;i++) h+='<span>'+esc(sy[i])+'</span>';
+    list.innerHTML=h;
+  }
+}
 function mmText(d){
   if(!d) return "—";
   if(d.mm && d.mm.length>=2) return "\u2066"+fmt(d.mm[1])+"×"+fmt(d.mm[0])+"\u2069 مم";
@@ -433,6 +492,7 @@ function select(d, opts){
   $("#devCard").style.display="block";
   $("#previewCard").style.display="block";
   renderMM(d);
+  renderArt(d);
   $("#devName").textContent=d.name;
   $("#devAr").textContent=d.ar||"";
   $("#calcNote").style.display = (d.mm&&d.mm.length)?"none":"block";
@@ -467,6 +527,7 @@ function setSize(w,h,label){
   $("#devName").textContent=cur.name;
   $("#devAr").textContent="عرض "+fmt(mmW)+" × طول "+fmt(mmH)+" مم";
   renderMM(cur);
+  renderArt(cur);
   $("#calcNote").style.display="none";
   $("#simChips").innerHTML="";
   DEVICES.filter(function(x){return x.mm&&x.mm.length>=2})
