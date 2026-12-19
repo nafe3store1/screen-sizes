@@ -425,7 +425,7 @@ function shortAr(d){
 
 function setSize(w,h,label){
   var mmW=Math.min(w,h), mmH=Math.max(w,h);
-  cur={id:"custom",name:label||"مقاس مخصص",ar:"",brand:"مخصص",w:mmW,h:mmH,px:[0,0],inch:0,dpr:0,measured:false,custom:true,mm:[mmW,mmH]};
+  cur={id:"custom",name:"مقاس \u2066"+fmt(mmH)+"×"+fmt(mmW)+"\u2069 مم",ar:"",brand:"مخصص",w:mmW,h:mmH,px:[0,0],inch:0,dpr:0,measured:false,custom:true,mm:[mmW,mmH]};
   landscape=false;
   $("#devCard").style.display="block";
   $("#previewCard").style.display="block";
