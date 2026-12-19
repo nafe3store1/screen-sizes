@@ -350,11 +350,17 @@ function setUrl(u){
 
 /* ---- capture ---- */
 function capture(){
-  var frame=$("#frame"), r=frame.getBoundingClientRect();
+  var frame=$("#frame");
   if(window.AndroidBridge && window.AndroidBridge.capture){
-    try{ window.AndroidBridge.capture(Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)); }catch(e){ toast("مش قادر أخذ اللقطة"); }
+    try{ frame.scrollIntoView({block:"center"}); }catch(e){}
+    setTimeout(function(){
+      var r=frame.getBoundingClientRect();
+      try{ window.AndroidBridge.capture(Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)); }
+      catch(e){ toast("مش قادر أخذ اللقطة"); }
+    }, 260);
     return;
   }
+  var r=frame.getBoundingClientRect();
   // web fallback: draw a size card
   var w=landscape?cur.h:cur.w, h=landscape?cur.w:cur.h;
   var scale=2, pad=28, W=(w*0.6+pad*2), H=(h*0.6+pad*2);
@@ -456,7 +462,10 @@ $("#btnMeasure").onclick=measure;
 $("#btnShot").onclick=capture;
 $("#btnOpenUrl").onclick=function(){ setUrl($("#url").value); };
 $("#url").addEventListener("keydown",function(e){ if(e.key==="Enter") setUrl($("#url").value); });
-$("#btnUpdate").onclick=function(){ updateDb(true); };
+$("#btnUpdate").onclick=function(){
+  updateDb(true);
+  if(window.AndroidBridge && window.AndroidBridge.checkUpdate){ try{ window.AndroidBridge.checkUpdate(); }catch(e){} }
+};
 window.addEventListener("online",function(){ setNet(true); });
 window.addEventListener("offline",function(){ setNet(false); });
 window.addEventListener("resize",function(){ renderPreview(); });
@@ -490,7 +499,7 @@ function boot(){
   setTimeout(applyHash, 60);
   window.addEventListener("hashchange", applyHash);
   setTimeout(function(){ updateDb(false); }, 1200);
-  if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
+  if("serviceWorker" in navigator && location.protocol.indexOf("http")===0 && location.hostname.indexOf("app.local")<0){
     navigator.serviceWorker.register("./sw.js").catch(function(){});
   }
   $("#ver").textContent="1.0";
