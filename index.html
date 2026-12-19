@@ -618,6 +618,7 @@ function checkAppVersion(force){
     if(!o) return;
     var v=o.version||o.versionName||"";
     if(v) $("#ver").textContent=v;
+    if(window.AndroidBridge && window.AndroidBridge.checkUpdate) return; // the APK's own check decides
     if(force && o.versionCode && o.versionCode>APP_CODE && o.apkUrl){
       toast("فيه نسخة "+v+" — بفتح التنزيل");
       if(!(window.AndroidBridge && window.AndroidBridge.checkUpdate)){
