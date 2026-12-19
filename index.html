@@ -278,18 +278,17 @@ function score(d,q){
     }
     if(best>0){ s+=best; covered++; if(bestTok) matched[bestTok]=1; if(fz) fuzzy=true; if(isAlpha) alpha++; }
   }
-  if(!covered) return null;
-  var need=Math.ceil(qt.length/2);
-  if(covered<need) return null;
-  var qAlpha=0; for(var z=0;z<qt.length;z++){ if(/[a-z\u0600-\u06FF]/.test(qt[z])) qAlpha++; }
-  if(qAlpha>0 && alpha===0) return null;
-  var nq=norm(q);
-  var qc=nq.replace(/ /g,"");
+  var nq=norm(q), qc=nq.replace(/ /g,"");
   if(qc.length>=4 && d._c.indexOf(qc)>=0){
     s += (d._c.indexOf(qc)===0?70:45);
     covered=qt.length;
     if(!alpha) alpha=1;
   }
+  if(!covered) return null;
+  var need=Math.ceil(qt.length/2);
+  if(covered<need) return null;
+  var qAlpha=0; for(var z=0;z<qt.length;z++){ if(/[a-z\u0600-\u06FF]/.test(qt[z])) qAlpha++; }
+  if(qAlpha>0 && alpha===0) return null;
   if(d._n.indexOf(nq)===0) s+=60;
   else if(d._n.indexOf(nq)>=0) s+=25;
   if(d.measured) s+=1;
@@ -349,9 +348,9 @@ function mmOf(d){
 }
 function deltaTxt(dh,dw){
   var p=[];
-  if(Math.abs(dh)>=0.5) p.push((dh>0?"+":"\u2212")+fmt(Math.abs(Math.round(dh*10)/10))+" طول");
-  if(Math.abs(dw)>=0.5) p.push((dw>0?"+":"\u2212")+fmt(Math.abs(Math.round(dw*10)/10))+" عرض");
-  return p.length? p.join(" و ") : "نفس المقاس";
+  if(Math.abs(dh)>=0.5) p.push("\u2066"+(dh>0?"+":"\u2212")+fmt(Math.abs(Math.round(dh*10)/10))+"\u2069 طول");
+  if(Math.abs(dw)>=0.5) p.push("\u2066"+(dw>0?"+":"\u2212")+fmt(Math.abs(Math.round(dw*10)/10))+"\u2069 عرض");
+  return p.length? p.join("، ") : "نفس المقاس";
 }
 function similar(d,n){
   var m=mmOf(d);
