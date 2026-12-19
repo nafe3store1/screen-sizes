@@ -53,6 +53,11 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
 .sugg li .fz{font-size:10px;color:var(--warn);border:1px solid #4a3a12;background:#241a06;border-radius:6px;padding:1px 5px;margin-inline-start:4px}
 .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 #simChips .chip{max-width:100%;font-size:11.5px;padding:6px 10px}
+.chiph{width:100%;font-size:10.5px;margin:6px 0 2px}
+.chiph.ok{color:var(--acc)}
+.chiph.warn{color:#fbbf24}
+.chip.same{border-color:#1f6f5c}
+.chip.cand{border-color:#4a3a12}
 .chip{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12px;cursor:pointer;color:var(--txt);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip.act{border-color:var(--acc);color:var(--acc)}
 #devCard{margin-top:12px;display:none}
@@ -151,9 +156,8 @@ footer b{color:#7e93a8}
     <div class="mmval" id="mmVal" dir="ltr">—</div>
     <div class="mmsrc" id="mmSrc"></div>
     <div class="prot" id="protBlock">
-      <div class="prow" id="rowGlass"><span>مقاس اللصقة — زجاج كامل</span><b id="protGlass" dir="ltr">—</b></div>
-      <div class="prow"><span>مقاس اللصقة — فيلم شاشة</span><b id="protFilm" dir="ltr">—</b></div>
-      <div class="pnote" id="protNote">اللصقة بتتقطع على مقاس البودي (الزجاج الكامل) أو على الشاشة بس (الفيلم)، وبتختلف ١–٢ مم حسب ماركة الحماية.</div>
+      <div class="prow"><span>مقاس اللصقة</span><b id="protFilm" style="color:#fca5a5">مش متسجل — محتاج من المورد</b></div>
+      <div class="pnote" id="protNote">المقاس اللي فوق هو مقاس البودي من الشركة، ومش بنحوّله لمقاس لصقة. لو معاك مقاس اللصقة من المورد، ابعته ونضيفه.</div>
     </div>
     <div class="art" id="artBox"></div>
     <div class="syn" id="synBox"><div class="st">أسماء تانية بتلاقي بيها الجهاز ده</div><div class="sc" id="synList"></div></div>
@@ -391,10 +395,13 @@ function similar(d,n){
     if(x.id===d.id) continue;
     var y=mmOf(x); if(!y) continue;
     var dh=y[1]-m[1], dw=y[0]-m[0];
-    if(Math.abs(dh)<=2 || Math.abs(dw)<=2) out.push({x:x,dh:dh,dw:dw,score:Math.abs(dh)+Math.abs(dw)});
+    if(Math.abs(dh)<=2 || Math.abs(dw)<=2){
+      var exact = Math.abs(dh)<=0.5 && Math.abs(dw)<=0.5;
+      out.push({x:x,dh:dh,dw:dw,exact:exact,score:(exact?0:10)+Math.abs(dh)+Math.abs(dw)});
+    }
   }
   out.sort(function(a,b){ return a.score-b.score; });
-  return out.slice(0,n||8);
+  return out.slice(0,n||10);
 }
 
 var PXMM=1.35;
@@ -470,15 +477,14 @@ function renderMM(d){
     mv.className="mmval"; mv.innerHTML=fmt(m[1])+" × "+fmt(m[0])+" <small>مم</small>";
     $("#mmLabel").textContent="مقاس الشاشة بالمليمتر (طول × عرض)";
     $("#mmSrc").textContent="من مواصفات الشركة";
-    rg.style.display="flex";
-    gl.textContent=fmt(Math.round(m[1]-1))+" × "+fmt(Math.round(m[0]-1))+" مم";
+    rg.style.display="none";
   }else{
     mv.className="mmval unv"; mv.textContent="مقاس المليمتر غير متأكد";
     $("#mmLabel").textContent="مقاس الشاشة بالمليمتر (طول × عرض)";
     $("#mmSrc").textContent="مفيش مقاس من الشركة للجهاز ده — الأرقام تحت محسوبة من القطر";
     rg.style.display="none";
   }
-  if(sm) fm.textContent=fmt(Math.round(sm[1]))+" × "+fmt(Math.round(sm[0]))+" مم"+(m?"":" (محسوب)");
+  if(fm) fm.textContent="مش متسجل — محتاج من المورد";
   else fm.textContent="—";
 }
 function select(d, opts){
@@ -496,14 +502,28 @@ function select(d, opts){
   $("#devName").textContent=d.name;
   $("#devAr").textContent=d.ar||"";
   $("#calcNote").style.display = (d.mm&&d.mm.length)?"none":"block";
-  var sim=similar(d,8);
-  $("#simChips").innerHTML="";
-  sim.forEach(function(o){
-    var c=document.createElement("div"); c.className="chip";
-    c.textContent=o.x.name+" · "+mmText(o.x)+" · "+deltaTxt(o.dh,o.dw);
-    c.onclick=function(){ select(o.x); window.scrollTo({top:0,behavior:"smooth"}); };
-    $("#simChips").appendChild(c);
-  });
+  var sim=similar(d,10);
+  var box=$("#simChips"); box.innerHTML="";
+  var same=sim.filter(function(o){return o.exact;}), cand=sim.filter(function(o){return !o.exact;});
+  function head(txt,cls){ var h=document.createElement("div"); h.className="chiph "+cls; h.textContent=txt; box.appendChild(h); }
+  if(same.length){
+    head("نفس المقاس — بتاخد نفس اللصقة","ok");
+    same.forEach(function(o){
+      var c=document.createElement("div"); c.className="chip same";
+      c.textContent=o.x.name+" · "+mmText(o.x);
+      c.onclick=function(){ select(o.x); window.scrollTo({top:0,behavior:"smooth"}); };
+      box.appendChild(c);
+    });
+  }
+  if(cand.length){
+    head("قريب — مرشح ومش مؤكد","warn");
+    cand.forEach(function(o){
+      var c=document.createElement("div"); c.className="chip cand";
+      c.textContent=o.x.name+" · "+mmText(o.x)+" · "+deltaTxt(o.dh,o.dw);
+      c.onclick=function(){ select(o.x); window.scrollTo({top:0,behavior:"smooth"}); };
+      box.appendChild(c);
+    });
+  }
   if(!opts.keepUrl) setUrl("");
   renderPreview();
 }
