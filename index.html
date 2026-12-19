@@ -466,27 +466,26 @@ function screenMM(d){
   return [D/k, D*a/k];
 }
 function renderMM(d){
-  var m=d&&d.mm, sm=screenMM(d), mv=$("#mmVal");
-  var gl=$("#protGlass"), fm=$("#protFilm"), rg=$("#rowGlass");
+  var m=d&&d.mm, mv=$("#mmVal"), fm=$("#protFilm");
   if(d&&d.custom){
     $("#mmLabel").textContent="مقاس مخصص بالمليمتر (طول × عرض)";
     mv.className="mmval"; mv.innerHTML=fmt(d.mm[1])+" × "+fmt(d.mm[0])+" <small>مم</small>";
-    $("#mmSrc").textContent="المقاس اللي كتبته"; rg.style.display="none"; fm.textContent="—"; return;
+    $("#mmSrc").textContent="المقاس اللي كتبته";
+    if(fm) fm.textContent="مش متسجل — محتاج من المورد";
+    return;
   }
   if(m&&m.length>=2){
     mv.className="mmval"; mv.innerHTML=fmt(m[1])+" × "+fmt(m[0])+" <small>مم</small>";
     $("#mmLabel").textContent="مقاس الشاشة بالمليمتر (طول × عرض)";
     $("#mmSrc").textContent="من مواصفات الشركة";
-    rg.style.display="none";
   }else{
     mv.className="mmval unv"; mv.textContent="مقاس المليمتر غير متأكد";
     $("#mmLabel").textContent="مقاس الشاشة بالمليمتر (طول × عرض)";
-    $("#mmSrc").textContent="مفيش مقاس من الشركة للجهاز ده — الأرقام تحت محسوبة من القطر";
-    rg.style.display="none";
+    $("#mmSrc").textContent="مفيش مقاس من الشركة للجهاز ده";
   }
   if(fm) fm.textContent="مش متسجل — محتاج من المورد";
-  else fm.textContent="—";
 }
+
 function select(d, opts){
   opts=opts||{};
   cur=d; landscape=false;
