@@ -1,6 +1,6 @@
 {
- "version": "2.0",
- "versionCode": 11,
- "apkUrl": "https://github.com/nafe3store1/screen-sizes/releases/download/v2.0/screen-sizes-v2.0.apk",
- "notes": "مقاس المليمتر واللصقة + الكارت بيتابع البحث"
+ "version": "2.1",
+ "versionCode": 12,
+ "apkUrl": "https://github.com/nafe3store1/screen-sizes/releases/download/v2.1/screen-sizes-v2.1.apk",
+ "notes": "زر التحديث بينزّل القائمة ويفحص النسخة + مليمتر لأجهزة أكتر"
 }
