@@ -71,6 +71,7 @@ h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.2px}
 .mmval{font-size:27px;font-weight:800;letter-spacing:.3px;font-variant-numeric:tabular-nums;line-height:1.35}
 .mmval small{font-size:12px;font-weight:400;color:var(--muted)}
 .mmval.unv{font-size:14px;font-weight:700;color:#fca5a5}
+.mmsrc{font-size:10.5px;color:var(--muted);margin-top:1px}
 .prot{margin-top:7px;border-top:1px dashed var(--line);padding-top:7px}
 .prow{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);padding:2px 0}
 .prow b{color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
@@ -140,6 +141,7 @@ footer b{color:#7e93a8}
     </div>
     <div class="mmlabel" id="mmLabel">مقاس الشاشة بالمليمتر (طول × عرض)</div>
     <div class="mmval" id="mmVal" dir="ltr">—</div>
+    <div class="mmsrc" id="mmSrc"></div>
     <div class="prot" id="protBlock">
       <div class="prow" id="rowGlass"><span>مقاس اللصقة — زجاج كامل</span><b id="protGlass" dir="ltr">—</b></div>
       <div class="prow"><span>مقاس اللصقة — فيلم شاشة</span><b id="protFilm" dir="ltr">—</b></div>
@@ -361,20 +363,22 @@ function renderMM(d){
   var gl=$("#protGlass"), fm=$("#protFilm"), rg=$("#rowGlass");
   if(d&&d.custom){
     $("#mmLabel").textContent="مقاس مخصص — بالمليمتر";
-    mv.className="mmval unv"; mv.textContent="مفيش مقاس مليمتر لمقاس يدوي";
+    mv.className="mmval unv"; mv.textContent="مفيش مقاس مليمتر لمقاس يدوي"; $("#mmSrc").textContent="";
     rg.style.display="none"; fm.textContent="—"; return;
   }
   if(m&&m.length>=2){
     mv.className="mmval"; mv.innerHTML=fmt(m[1])+" × "+fmt(m[0])+" <small>مم</small>";
-    $("#mmLabel").textContent="مقاس الشاشة بالمليمتر (طول × عرض) — من مواصفات الشركة";
+    $("#mmLabel").textContent="مقاس الشاشة بالمليمتر (طول × عرض)";
+    $("#mmSrc").textContent="من مواصفات الشركة";
     rg.style.display="flex";
     gl.textContent=fmt(Math.round(m[1]-1))+" × "+fmt(Math.round(m[0]-1))+" مم";
   }else{
     mv.className="mmval unv"; mv.textContent="مقاس المليمتر غير متأكد";
     $("#mmLabel").textContent="مقاس الشاشة بالمليمتر (طول × عرض)";
+    $("#mmSrc").textContent="مفيش مقاس من الشركة للجهاز ده — الأرقام تحت محسوبة من القطر";
     rg.style.display="none";
   }
-  if(sm) fm.textContent=fmt(Math.round(sm[1]))+" × "+fmt(Math.round(sm[0]))+" مم"+(m?"":" (محسوب من القطر)");
+  if(sm) fm.textContent=fmt(Math.round(sm[1]))+" × "+fmt(Math.round(sm[0]))+" مم"+(m?"":" (محسوب)");
   else fm.textContent="—";
 }
 function select(d, opts){
